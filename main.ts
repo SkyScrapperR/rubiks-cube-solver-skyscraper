@@ -17,7 +17,7 @@ const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 const PROBES = 100_000;
 const DEPTHS = [17, 18, 19];
 const ROT_PROBES = 20_000;
-const ROT_DEPTHS = [17, 18];
+const ROT_DEPTHS = [18];
 
 const FACES = 'URFDLB';
 const N = { U:[0,1,0], R:[1,0,0], F:[0,0,1], D:[0,-1,0], L:[-1,0,0], B:[0,0,-1] };
@@ -50,9 +50,9 @@ for (const id of readdirSync(I).sort()) {
   const s = readFileSync(join(I, id, 'cube.txt'), 'utf8').trim();
   let best = trySolve(s, s, DEPTHS, PROBES, null);
   if (best === null) throw new Error(`${id}: no verified solution found`);
-  if (best.length > 17 && id === 'i008') {
+  if (best.length > 18) {
     for (const M of perms) {
-      if (best.length <= 17) break;
+      if (best.length <= 18) break;
       const rotated = rotateFacelets(s, M);
       const sol = trySolve(rotated, s, ROT_DEPTHS, ROT_PROBES, m => invMove(m, M));
       if (sol && sol.length < best.length) best = sol;
