@@ -23,7 +23,7 @@ for (const id of readdirSync(I).sort()) {
   for (const M of perms) {
     const cube = Cube.fromFacelets(rotateFacelets(s,M));
     if (cube === null) continue;
-    const { moves } = solve(cube,{maxLength:22,nodes:NODES});
+    const { moves } = solve(cube,{maxLength:20,nodes:NODES});
     if (moves === null) continue;
     const orig = moves.map(m=>invMove(m,M));
     if (best === null || orig.length < best.length) best = orig;
