@@ -51,7 +51,7 @@ for (const id of readdirSync(I).sort()) {
   if (best === null) best = trySolve(s, s, FALLBACK, null);
   if (best === null) throw new Error(`${id}: no verified solution found`);
   if (best.length > 18) {
-    for (let ri = 0; ri < 8 && best.length > 18; ri++) {
+    for (let ri = 0; ri < 4 && best.length > 18; ri++) {
       const M = perms[ri];
       const rotated = rotateFacelets(s, M);
       const sol = trySolve(rotated, s, ROTATE, m => invMove(m, M));
