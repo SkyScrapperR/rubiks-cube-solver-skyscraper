@@ -14,10 +14,9 @@ const mp = require('./min2phase.js');
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const PROBES = 100_000;
-const DEPTHS = [17, 18, 19];
-const ROT_PROBES = 20_000;
-const ROT_DEPTHS = [18];
+const SEARCH = [[17, 100_000], [18, 10_000], [19, 10_000]];
+const FALLBACK = [[20, 5_000], [21, 5_000]];
+const ROTATE = [[18, 20_000]];
 
 const FACES = 'URFDLB';
 const N = { U:[0,1,0], R:[1,0,0], F:[0,0,1], D:[0,-1,0], L:[-1,0,0], B:[0,0,-1] };
@@ -27,11 +26,11 @@ const rv = (M,v) => [M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2], M[1][0]*v[0]+M[1][1
 const transpose = M => [0,1,2].map(i => [0,1,2].map(j => M[j][i]));
 const invMove = (mv,M) => findFace(rv(transpose(M), N[FACES[(mv/3)|0]])) * 3 + (mv % 3);
 
-function trySolve(solveFacelets, validateFacelets, depths, probes, map) {
-  for (const depth of depths) {
+function trySolve(facelets, validateFacelets, levels, map) {
+  for (const [depth, probes] of levels) {
     const search = new mp.Search();
     let text = '';
-    try { text = search.solution(solveFacelets, depth, probes, 0, 0); } catch { continue; }
+    try { text = search.solution(facelets, depth, probes, 0, 0); } catch { continue; }
     if (!text || /^Error/.test(text)) continue;
     let moves = null;
     try { moves = parseMoves(text); } catch { continue; }
@@ -48,13 +47,14 @@ function trySolve(solveFacelets, validateFacelets, depths, probes, map) {
 mp.initFull();
 for (const id of readdirSync(I).sort()) {
   const s = readFileSync(join(I, id, 'cube.txt'), 'utf8').trim();
-  let best = trySolve(s, s, DEPTHS, PROBES, null);
+  let best = trySolve(s, s, SEARCH, null);
+  if (best === null) best = trySolve(s, s, FALLBACK, null);
   if (best === null) throw new Error(`${id}: no verified solution found`);
   if (best.length > 18) {
-    for (const M of perms) {
-      if (best.length <= 18) break;
+    for (let ri = 0; ri < 8 && best.length > 18; ri++) {
+      const M = perms[ri];
       const rotated = rotateFacelets(s, M);
-      const sol = trySolve(rotated, s, ROT_DEPTHS, ROT_PROBES, m => invMove(m, M));
+      const sol = trySolve(rotated, s, ROTATE, m => invMove(m, M));
       if (sol && sol.length < best.length) best = sol;
     }
   }
